@@ -26,6 +26,10 @@ import androidx.core.app.NotificationCompat
  * case whenever the app-lock can work at all. A notification goes up too, as a
  * second way in if the OS refuses the launch anyway.
  *
+ * Nothing here makes a sound: no ringing, no vibration, no screen turning on.
+ * The alarm only wakes the CPU for a moment; the gate is simply waiting for
+ * the user whenever they wake up on their own.
+ *
  * Like [BreakAlarmReceiver], this runs with the app closed: no Flutter, no DB,
  * only [AppLockState]'s SharedPreferences.
  */
@@ -35,7 +39,10 @@ class MorningPrayerReceiver : BroadcastReceiver() {
         private const val TAG = "UnchainedMorning"
         private const val ACTION_FIRE = "com.unchained.unchained.MORNING_PRAYER"
         private const val REQUEST_CODE = 7700
-        private const val CHANNEL_ID = "morning_prayer"
+        // Silent by design: the reset must never wake the user up, only be
+        // waiting when they pick the phone up. (A new id, because a channel's
+        // importance can't be lowered once Android has created it.)
+        private const val CHANNEL_ID = "morning_prayer_silent"
         private const val NOTIF_ID = 7701
 
         /** Clears the "apps locked" notification once the user has prayed. */
@@ -108,8 +115,13 @@ class MorningPrayerReceiver : BroadcastReceiver() {
                 NotificationChannel(
                     CHANNEL_ID,
                     "Morning prayer",
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply { description = "Tells you your apps locked again for the morning prayer." }
+                    NotificationManager.IMPORTANCE_LOW,
+                ).apply {
+                    description = "Silently shows that your apps locked again for the morning prayer."
+                    setSound(null, null)
+                    enableVibration(false)
+                    enableLights(false)
+                }
             )
         }
         val open = PendingIntent.getActivity(
@@ -127,7 +139,8 @@ class MorningPrayerReceiver : BroadcastReceiver() {
             .setContentTitle("Good morning 🙏")
             .setContentText("Your apps are locked. Pray to unlock them for the day.")
             .setContentIntent(open)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .build()
