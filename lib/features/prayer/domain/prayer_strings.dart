@@ -67,20 +67,17 @@ class PS {
 
   // Chooser
   static String whatToPray(Lang l) => _p(l, 'What do you want to pray?', '¿Qué quieres rezar?', 'O que queres rezar?');
-  static String rosaryTitle(Lang l) => _p(l, 'Holy Rosary', 'Santo Rosario', 'Santo Rosário');
-  static String rosarySub(Lang l) => _p(l, 'Full prayer · 20 min', 'Oración completa · 20 min', 'Oração completa · 20 min');
-  static String thanksChoice(Lang l) => _p(l, 'Thanksgiving', 'Acción de Gracias', 'Ação de Graças');
-  static String thanksSub(Lang l) => _p(l, 'Psalms and gratitude · 5 min', 'Salmos y gratitud · 5 min', 'Salmos e gratidão · 5 min');
 
   // Gate
   static String prayAtLeast(Lang l, int seconds) {
     final m = seconds ~/ 60, s = seconds % 60;
     final span = s == 0 ? null : '$m:${s.toString().padLeft(2, '0')} min';
+    final one = m == 1;
     return _p(
       l,
-      'Pray for at least ${span ?? '$m minutes'}. The timer pauses if you leave the app.',
-      'Ora al menos ${span ?? '$m minutos'}. El tiempo se pausa si sales de la app.',
-      'Reza pelo menos ${span ?? '$m minutos'}. O tempo pausa se saíres da app.',
+      'Pray for at least ${span ?? (one ? '1 minute' : '$m minutes')}. The timer pauses if you leave the app.',
+      'Ora al menos ${span ?? (one ? '1 minuto' : '$m minutos')}. El tiempo se pausa si sales de la app.',
+      'Reza pelo menos ${span ?? (one ? '1 minuto' : '$m minutos')}. O tempo pausa se saíres da app.',
     );
   }
   static String canFinishNow(Lang l) => _p(l, 'You may finish whenever you wish. The timer pauses if you leave.', 'Puedes terminar cuando quieras. El tiempo se pausa si sales.', 'Podes terminar quando quiseres. O tempo pausa se saíres.');

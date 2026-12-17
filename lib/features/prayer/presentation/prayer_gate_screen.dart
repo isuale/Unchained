@@ -10,6 +10,7 @@ import 'package:unchained/features/prayer/data/app_lock_service.dart';
 import 'package:unchained/features/prayer/data/prayer_repository.dart';
 import 'package:unchained/features/prayer/domain/prayer_strings.dart';
 import 'package:unchained/features/prayer/domain/prayers.dart';
+import 'package:unchained/features/prayer/presentation/prayer_choice_style.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// Why the gate is up.
@@ -32,7 +33,7 @@ class PrayerGateArgs {
 
   final PrayerGateMode mode;
 
-  /// 'rosary' | 'thanksgiving', or null to let the user choose on the gate
+  /// A [prayerChoices] type, or null to let the user choose on the gate
   /// itself (used when a locked app raises the gate with no prior choice).
   final String? prayerType;
   final String? triggerPackage;
@@ -200,7 +201,7 @@ class _PrayerGateScreenState extends ConsumerState<PrayerGateScreen>
   }
 
   /// Shown when a locked app raised the gate with no prayer chosen yet: the
-  /// same two options offered by "Rezar ahora", but undismissable — the timer
+  /// same options offered by "Rezar ahora", but undismissable — the timer
   /// hasn't started, so choosing costs no time.
   Widget _chooserScaffold(Lang lang) {
     return Scaffold(
@@ -223,21 +224,23 @@ class _PrayerGateScreenState extends ConsumerState<PrayerGateScreen>
                   _languageButton(lang),
                 ],
               ),
-              const SizedBox(height: 28),
-              _chooserCard(
-                icon: Icons.brightness_7,
-                iconColor: _gold,
-                title: PS.rosaryTitle(lang),
-                subtitle: PS.rosarySub(lang),
-                onTap: () => _choosePrayerType('rosary'),
-              ),
-              const SizedBox(height: 14),
-              _chooserCard(
-                icon: Icons.favorite,
-                iconColor: _accent,
-                title: PS.thanksChoice(lang),
-                subtitle: PS.thanksSub(lang),
-                onTap: () => _choosePrayerType('thanksgiving'),
+              const SizedBox(height: 20),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: prayerChoices.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, i) {
+                    final c = prayerChoices[i];
+                    final style = prayerChoiceStyle(c.type);
+                    return _chooserCard(
+                      icon: style.icon,
+                      iconColor: style.color,
+                      title: tr(c.title, lang),
+                      subtitle: tr(c.subtitle, lang),
+                      onTap: () => _choosePrayerType(c.type),
+                    );
+                  },
+                ),
               ),
             ],
           ),

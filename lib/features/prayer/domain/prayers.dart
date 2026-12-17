@@ -30,7 +30,7 @@ class PrayerGuide {
   const PrayerGuide(
       this.type, this.title, this.minutes, this.minSeconds, this.steps);
 
-  /// Stored on each PrayerLog row: 'rosary' | 'thanksgiving'.
+  /// Stored on each PrayerLog row: one of [prayerChoices]' types.
   final String type;
   final String title;
 
@@ -44,9 +44,85 @@ class PrayerGuide {
   final List<PrayerStep> steps;
 }
 
-/// The Rosary's session lengths are fixed regardless of language/mysteries.
-int fullMinutesFor(String type) => type == 'thanksgiving' ? 5 : 20;
-int minSecondsFor(String type) => type == 'thanksgiving' ? 90 : 20 * 60;
+/// One entry in the "What do you want to pray?" menu. Both menus (the home
+/// screen's sheet and the locked-app gate) render from [prayerChoices], so a
+/// prayer added here shows up everywhere at once.
+class PrayerChoice {
+  const PrayerChoice(
+      this.type, this.title, this.subtitle, this.minutes, this.minSeconds);
+
+  /// Stable id, stored on each PrayerLog row. Never rename an existing one.
+  final String type;
+  final L10n title;
+  final L10n subtitle;
+
+  /// Full session length, in minutes (the countdown).
+  final int minutes;
+
+  /// Minimum seconds prayed before the finish button unlocks. Every prayer
+  /// has a floor of at least a minute: finishing ANY prayer opens the 24-hour
+  /// unlock window, so a 15-second prayer must not be a 15-second bypass.
+  final int minSeconds;
+}
+
+const prayerChoices = <PrayerChoice>[
+  PrayerChoice(
+    'rosary',
+    {Lang.es: 'Santo Rosario', Lang.en: 'Holy Rosary', Lang.pt: 'Santo Rosário'},
+    {Lang.es: 'Oración completa · 20 min', Lang.en: 'Full prayer · 20 min', Lang.pt: 'Oração completa · 20 min'},
+    20,
+    20 * 60,
+  ),
+  PrayerChoice(
+    'thanksgiving',
+    {Lang.es: 'Acción de Gracias', Lang.en: 'Thanksgiving', Lang.pt: 'Ação de Graças'},
+    {Lang.es: 'Salmos y gratitud · 5 min', Lang.en: 'Psalms and gratitude · 5 min', Lang.pt: 'Salmos e gratidão · 5 min'},
+    5,
+    90,
+  ),
+  PrayerChoice(
+    'blessed_sacrament',
+    {Lang.es: 'Visita al Santísimo Sacramento', Lang.en: 'Visit to the Blessed Sacrament', Lang.pt: 'Visita ao Santíssimo Sacramento'},
+    {Lang.es: 'Con comunión espiritual · 5 min', Lang.en: 'With spiritual communion · 5 min', Lang.pt: 'Com comunhão espiritual · 5 min'},
+    5,
+    120,
+  ),
+  PrayerChoice(
+    'holy_virgin',
+    {Lang.es: 'Oración a la Santísima Virgen', Lang.en: 'Prayer to the Most Holy Virgin', Lang.pt: 'Oração à Santíssima Virgem'},
+    {Lang.es: 'Después de comulgar · 3 min', Lang.en: 'After Holy Communion · 3 min', Lang.pt: 'Depois de comungar · 3 min'},
+    3,
+    60,
+  ),
+  PrayerChoice(
+    'saint_michael',
+    {Lang.es: 'Oración a San Miguel Arcángel', Lang.en: 'Prayer to Saint Michael the Archangel', Lang.pt: 'Oração a São Miguel Arcanjo'},
+    {Lang.es: 'Protección en el combate · 2 min', Lang.en: 'Protection in battle · 2 min', Lang.pt: 'Proteção no combate · 2 min'},
+    2,
+    60,
+  ),
+  PrayerChoice(
+    'before_meals',
+    {Lang.es: 'Antes de las comidas', Lang.en: 'Before meals', Lang.pt: 'Antes das refeições'},
+    {Lang.es: 'Bendición de la mesa · 2 min', Lang.en: 'Blessing of the table · 2 min', Lang.pt: 'Bênção da mesa · 2 min'},
+    2,
+    60,
+  ),
+  PrayerChoice(
+    'after_meals',
+    {Lang.es: 'Después de las comidas', Lang.en: 'After meals', Lang.pt: 'Depois das refeições'},
+    {Lang.es: 'Acción de gracias · 2 min', Lang.en: 'Giving thanks · 2 min', Lang.pt: 'Ação de graças · 2 min'},
+    2,
+    60,
+  ),
+];
+
+/// The catalog entry for [type]; unknown types fall back to the Rosary.
+PrayerChoice choiceFor(String type) => prayerChoices
+    .firstWhere((c) => c.type == type, orElse: () => prayerChoices.first);
+
+int fullMinutesFor(String type) => choiceFor(type).minutes;
+int minSecondsFor(String type) => choiceFor(type).minSeconds;
 
 // --- Core prayers ---------------------------------------------------------
 
@@ -426,9 +502,177 @@ PrayerGuide buildThanksgiving(Lang lang) {
       'thanksgiving', tr(_thanksTitle, lang), 5, minSecondsFor('thanksgiving'), steps);
 }
 
+// --- Daily prayers --------------------------------------------------------
+// Portuguese text is taken word for word from the user's prayer books
+// (European Portuguese, hence "Amen"); Spanish and English follow the
+// traditional wording of the same prayers. "V/." is the versicle (said by the
+// leader) and "R/." the response (said by everyone).
+
+const _beforeMeals = {
+  Lang.pt: 'Oremos: abençoai-nos, Senhor, e a estes alimentos, que recebemos '
+      'das vossas mãos. Por Cristo nosso Senhor.\n'
+      'R/. Amen.\n\n'
+      'V/. Que o Rei da eterna glória nos faça participantes da mesa '
+      'celestial.\n'
+      'R/. Amen.',
+  Lang.es: 'Oremos: bendícenos, Señor, y bendice estos alimentos que vamos a '
+      'recibir de tus manos. Por Cristo nuestro Señor.\n'
+      'R/. Amén.\n\n'
+      'V/. El Rey de la eterna gloria nos haga partícipes de la mesa '
+      'celestial.\n'
+      'R/. Amén.',
+  Lang.en: 'Let us pray: bless us, O Lord, and these thy gifts, which we '
+      'receive from thy hands. Through Christ our Lord.\n'
+      'R/. Amen.\n\n'
+      'V/. May the King of eternal glory make us partakers of the heavenly '
+      'table.\n'
+      'R/. Amen.',
+};
+
+const _afterMeals = {
+  Lang.pt: 'Damo-Vos graças, Deus omnipotente, por todos os vossos '
+      'benefícios. Vós que viveis e reinais pelos séculos dos séculos.\n'
+      'R/. Amen.\n\n'
+      'V/. Que o Senhor nos dê a sua paz.\n'
+      'R/. E a vida eterna. Amen.',
+  Lang.es: 'Te damos gracias, Dios todopoderoso, por todos tus beneficios. '
+      'Tú que vives y reinas por los siglos de los siglos.\n'
+      'R/. Amén.\n\n'
+      'V/. El Señor nos dé su paz.\n'
+      'R/. Y la vida eterna. Amén.',
+  Lang.en: 'We give thee thanks, almighty God, for all thy benefits, who '
+      'livest and reignest for ever and ever.\n'
+      'R/. Amen.\n\n'
+      'V/. May the Lord grant us his peace.\n'
+      'R/. And life everlasting. Amen.',
+};
+
+const _sacramentPraise = {
+  Lang.pt: 'V/. Graças e louvores se deem a todo o momento.\n'
+      'R/. Ao Santíssimo e Diviníssimo Sacramento.',
+  Lang.es: 'V/. Gracias y alabanzas se den en todo momento.\n'
+      'R/. Al Santísimo y Divinísimo Sacramento.',
+  Lang.en: 'V/. Thanks and praise be given at every moment.\n'
+      'R/. To the most holy and most divine Sacrament.',
+};
+
+const _spiritualCommunion = {
+  Lang.pt: 'Eu quisera, Senhor, receber-Vos com aquela pureza, humildade e '
+      'devoção com que Vos recebeu a vossa Santíssima Mãe, com o espírito e o '
+      'fervor dos santos.',
+  Lang.es: 'Yo quisiera, Señor, recibiros con aquella pureza, humildad y '
+      'devoción con que os recibió vuestra Santísima Madre, con el espíritu y '
+      'fervor de los santos.',
+  Lang.en: 'I wish, my Lord, to receive you with the purity, humility and '
+      'devotion with which your most holy Mother received you, with the '
+      'spirit and fervour of the saints.',
+};
+
+const _saintMichael = {
+  Lang.pt: 'São Miguel arcanjo, defendei-nos neste combate; sede nossa guarda '
+      'contra as maldades e ciladas do demónio. Instante e humildemente '
+      'pedimos que Deus sobre ele impere, e vós, príncipe da milícia celeste, '
+      'com esse poder divino precipitai no Inferno a Satanás com os outros '
+      'espíritos malignos, que vagueiam pelo mundo para perdição das almas. '
+      'Amen.',
+  Lang.es: 'San Miguel Arcángel, defiéndenos en este combate; sé nuestro '
+      'amparo contra la perversidad y asechanzas del demonio. Reprímale Dios, '
+      'pedimos suplicantes, y tú, Príncipe de la milicia celestial, arroja al '
+      'infierno con el divino poder a Satanás y a los otros espíritus '
+      'malignos que andan dispersos por el mundo para la perdición de las '
+      'almas. Amén.',
+  Lang.en: 'Saint Michael the Archangel, defend us in battle; be our '
+      'protection against the wickedness and snares of the devil. May God '
+      'rebuke him, we humbly pray; and do thou, O Prince of the heavenly '
+      'host, by the power of God, cast into hell Satan and all the evil '
+      'spirits who prowl about the world seeking the ruin of souls. Amen.',
+};
+
+const _holyVirgin = {
+  Lang.pt: 'Ó Maria, Virgem e Mãe Santíssima, acabo de receber o Vosso '
+      'amabilíssimo Filho, que concebestes no Vosso seio imaculado, destes à '
+      'luz, aleitastes e em suavíssimos abraços estreitastes.\n\n'
+      'Esse, cuja vista Vos enchia de puro gozo e Vos cumulava de toda a '
+      'espécie de delícias, eu Vo-lo apresento com humildade e amor, para O '
+      'apertardes nos braços e Lhe manifestardes o amor do Vosso coração, e '
+      'depois O apresentardes à Santíssima Trindade, em supremo culto de '
+      'adoração, para a Vossa honra e glória, e pelas minhas necessidades e as '
+      'do mundo inteiro.\n\n'
+      'Mãe cheia de bondade, alcançai-me, por favor, o perdão de todos os '
+      'meus pecados, uma abundância de graças que me levem a servi-Lo '
+      'doravante com mais perfeita fidelidade, e, enfim, a graça suprema de O '
+      'louvar convosco pelos séculos dos séculos. Amen.',
+  Lang.es: 'Oh María, Virgen y Madre santísima, acabo de recibir a vuestro '
+      'amabilísimo Hijo, que concebisteis en vuestro seno inmaculado, disteis '
+      'a luz, amamantasteis y estrechasteis en suavísimos abrazos.\n\n'
+      'A Aquel cuya vista os llenaba de puro gozo y os colmaba de toda clase '
+      'de delicias, os lo presento con humildad y amor, para que lo '
+      'estrechéis en vuestros brazos y le manifestéis el amor de vuestro '
+      'corazón, y después lo presentéis a la Santísima Trinidad, en supremo '
+      'culto de adoración, para vuestra honra y gloria, y por mis necesidades '
+      'y las del mundo entero.\n\n'
+      'Madre llena de bondad, alcanzadme, os lo ruego, el perdón de todos mis '
+      'pecados, abundancia de gracias que me lleven a servirle en adelante '
+      'con más perfecta fidelidad y, por fin, la gracia suprema de alabarle '
+      'con vos por los siglos de los siglos. Amén.',
+  Lang.en: 'O Mary, Virgin and most holy Mother, I have just received your '
+      'most lovable Son, whom you conceived in your immaculate womb, brought '
+      'forth, nursed and held in your most tender embrace.\n\n'
+      'He whose sight filled you with pure joy and heaped upon you every '
+      'delight, I now present to you with humility and love, that you may '
+      'clasp Him in your arms and show Him the love of your heart, and then '
+      'offer Him to the Most Holy Trinity in supreme worship of adoration, '
+      'for your honour and glory, and for my needs and those of the whole '
+      'world.\n\n'
+      'Mother full of kindness, obtain for me, I pray, the forgiveness of all '
+      'my sins and an abundance of graces to serve Him from now on with more '
+      'perfect faithfulness, and at last the supreme grace of praising Him '
+      'with you for ever and ever. Amen.',
+};
+
+const _hBeforeMeals = {Lang.es: 'Bendición de la mesa', Lang.en: 'Grace before meals', Lang.pt: 'Antes das refeições'};
+const _hAfterMeals = {Lang.es: 'Acción de gracias', Lang.en: 'Grace after meals', Lang.pt: 'Depois das refeições'};
+const _hPraise = {Lang.es: 'Alabanza al Santísimo', Lang.en: 'Praise to the Blessed Sacrament', Lang.pt: 'Louvor ao Santíssimo'};
+const _hRound = {Lang.es: 'Padre Nuestro, Avemaría y Gloria', Lang.en: 'Our Father, Hail Mary and Glory Be', Lang.pt: 'Pai Nosso, Ave Maria e Glória'};
+const _hSpiritualCommunion = {Lang.es: 'Comunión espiritual', Lang.en: 'Spiritual communion', Lang.pt: 'Comunhão espiritual'};
+
+PrayerGuide _guideOf(String type, Lang lang, List<PrayerStep> steps) {
+  final c = choiceFor(type);
+  return PrayerGuide(type, tr(c.title, lang), c.minutes, c.minSeconds, steps);
+}
+
+/// A single prayer said once, framed by the sign of the cross.
+PrayerGuide _single(String type, Lang lang, L10n heading, L10n body) =>
+    _guideOf(type, lang, [
+      PrayerStep(tr(_hSign, lang), tr(_signOfCross, lang)),
+      PrayerStep(tr(heading, lang), tr(body, lang)),
+    ]);
+
+/// Visit to the Blessed Sacrament: the praise, then the Our Father, Hail Mary
+/// and Glory Be three times, the praise again, and a spiritual communion.
+PrayerGuide buildBlessedSacramentVisit(Lang lang) {
+  final round = '${tr(_ourFather, lang)}\n\n${tr(_hailMary, lang)}\n\n'
+      '${tr(_gloryBe, lang)}';
+  return _guideOf('blessed_sacrament', lang, [
+    PrayerStep(tr(_hPraise, lang), tr(_sacramentPraise, lang)),
+    for (var i = 1; i <= 3; i++)
+      PrayerStep('${tr(_hRound, lang)} ($i/3)', round),
+    PrayerStep(tr(_hPraise, lang), tr(_sacramentPraise, lang)),
+    PrayerStep(tr(_hSpiritualCommunion, lang), tr(_spiritualCommunion, lang)),
+  ]);
+}
+
 /// Build a guide by type. [set] is used only for the Rosary; when null the
 /// Rosary defaults to the Joyful mysteries.
-PrayerGuide buildGuide(String type, Lang lang, {MysterySet? set}) {
-  if (type == 'thanksgiving') return buildThanksgiving(lang);
-  return buildRosary(lang, set ?? gozosos);
-}
+PrayerGuide buildGuide(String type, Lang lang, {MysterySet? set}) =>
+    switch (type) {
+      'thanksgiving' => buildThanksgiving(lang),
+      'blessed_sacrament' => buildBlessedSacramentVisit(lang),
+      'holy_virgin' => _single(type, lang,
+          choiceFor(type).title, _holyVirgin),
+      'saint_michael' => _single(type, lang,
+          choiceFor(type).title, _saintMichael),
+      'before_meals' => _single(type, lang, _hBeforeMeals, _beforeMeals),
+      'after_meals' => _single(type, lang, _hAfterMeals, _afterMeals),
+      _ => buildRosary(lang, set ?? gozosos),
+    };

@@ -217,7 +217,7 @@ class PrayerLog extends Table {
   /// "Rezar ahora" started from the home screen.
   TextColumn get triggerPackage => text().nullable()();
 
-  /// Which prayer was prayed: 'thanksgiving' | 'rosary'.
+  /// Which prayer was prayed: a `prayerChoices` type (see prayers.dart).
   TextColumn get prayerType => text()();
 
   /// How long the prayer gate stayed on-screen, in seconds.

@@ -6,6 +6,7 @@ import 'package:unchained/features/dashboard/data/blocking_settings_repository.d
 import 'package:unchained/features/prayer/data/prayer_repository.dart';
 import 'package:unchained/features/prayer/domain/prayer_strings.dart';
 import 'package:unchained/features/prayer/domain/prayers.dart';
+import 'package:unchained/features/prayer/presentation/prayer_choice_style.dart';
 import 'package:unchained/features/prayer/presentation/prayer_gate_screen.dart';
 
 /// The home of the prayer app-locker: a permanently-present act of thanks
@@ -377,39 +378,39 @@ class PrayerHomeScreen extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: _card,
+      // Seven prayers don't fit the default half-height sheet on small
+      // phones: let it grow and scroll instead of overflowing.
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 12),
-              Text(PS.whatToPray(lang),
-                  style: GoogleFonts.dmSerifDisplay(
-                      color: Colors.white, fontSize: 20)),
-              const SizedBox(height: 8),
-              ListTile(
-                leading: const Icon(Icons.brightness_7, color: _gold),
-                title: Text(PS.rosaryTitle(lang),
-                    style: GoogleFonts.inter(
-                        color: Colors.white, fontWeight: FontWeight.w600)),
-                subtitle: Text(PS.rosarySub(lang),
-                    style: GoogleFonts.inter(color: _dim, fontSize: 12)),
-                onTap: () => start('rosary'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.favorite, color: _accent),
-                title: Text(PS.thanksChoice(lang),
-                    style: GoogleFonts.inter(
-                        color: Colors.white, fontWeight: FontWeight.w600)),
-                subtitle: Text(PS.thanksSub(lang),
-                    style: GoogleFonts.inter(color: _dim, fontSize: 12)),
-                onTap: () => start('thanksgiving'),
-              ),
-              const SizedBox(height: 12),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 12),
+                Text(PS.whatToPray(lang),
+                    style: GoogleFonts.dmSerifDisplay(
+                        color: Colors.white, fontSize: 20)),
+                const SizedBox(height: 8),
+                for (final c in prayerChoices)
+                  ListTile(
+                    leading: Icon(prayerChoiceStyle(c.type).icon,
+                        color: prayerChoiceStyle(c.type).color),
+                    title: Text(tr(c.title, lang),
+                        style: GoogleFonts.inter(
+                            color: Colors.white, fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr(c.subtitle, lang),
+                        style: GoogleFonts.inter(color: _dim, fontSize: 12)),
+                    onTap: () => start(c.type),
+                  ),
+                const SizedBox(height: 12),
+              ],
+            ),
           ),
         );
       },
