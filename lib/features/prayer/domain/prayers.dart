@@ -648,16 +648,19 @@ PrayerGuide _single(String type, Lang lang, L10n heading, L10n body) =>
       PrayerStep(tr(heading, lang), tr(body, lang)),
     ]);
 
-/// Visit to the Blessed Sacrament: the praise, then the Our Father, Hail Mary
-/// and Glory Be three times, the praise again, and a spiritual communion.
+/// Visit to the Blessed Sacrament: the opening praise, then three times the
+/// Our Father, Hail Mary and Glory Be — each round followed by the praise
+/// again — and finally a spiritual communion.
 PrayerGuide buildBlessedSacramentVisit(Lang lang) {
   final round = '${tr(_ourFather, lang)}\n\n${tr(_hailMary, lang)}\n\n'
       '${tr(_gloryBe, lang)}';
+  final praise = PrayerStep(tr(_hPraise, lang), tr(_sacramentPraise, lang));
   return _guideOf('blessed_sacrament', lang, [
-    PrayerStep(tr(_hPraise, lang), tr(_sacramentPraise, lang)),
-    for (var i = 1; i <= 3; i++)
+    praise,
+    for (var i = 1; i <= 3; i++) ...[
       PrayerStep('${tr(_hRound, lang)} ($i/3)', round),
-    PrayerStep(tr(_hPraise, lang), tr(_sacramentPraise, lang)),
+      praise,
+    ],
     PrayerStep(tr(_hSpiritualCommunion, lang), tr(_spiritualCommunion, lang)),
   ]);
 }

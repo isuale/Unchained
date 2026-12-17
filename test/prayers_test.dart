@@ -24,11 +24,20 @@ void main() {
     }
   });
 
-  test('blessed sacrament visit: praise, 3 rounds, praise, communion', () {
+  test('blessed sacrament visit: praise, then 3x (round + praise), communion',
+      () {
     final g = buildGuide('blessed_sacrament', Lang.pt);
-    expect(g.steps, hasLength(6));
-    expect(g.steps.first.body, contains('Graças e louvores'));
-    expect(g.steps[4].body, contains('Graças e louvores'));
+    expect(g.steps, hasLength(8));
+    // Opening praise, and the praise again after every round.
+    for (final i in [0, 2, 4, 6]) {
+      expect(g.steps[i].body, contains('Graças e louvores'), reason: '$i');
+    }
+    // Each round is Pai Nosso + Ave Maria + Glória.
+    for (final i in [1, 3, 5]) {
+      expect(g.steps[i].body, startsWith('Pai nosso'), reason: '$i');
+      expect(g.steps[i].body, contains('Ave Maria'), reason: '$i');
+      expect(g.steps[i].body, contains('Glória ao Pai'), reason: '$i');
+    }
     expect(g.steps.last.body, startsWith('Eu quisera, Senhor'));
   });
 
