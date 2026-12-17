@@ -32,6 +32,11 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             "android.intent.action.QUICKBOOT_POWERON",
             Intent.ACTION_MY_PACKAGE_REPLACED -> restoreProtection(context)
+            // Set before the "Alarms & reminders" permission was granted, the 7am
+            // prayer re-lock alarm is inexact (Android may fire it up to an hour
+            // late). Re-arm it now that it can be exact.
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" ->
+                MorningPrayerReceiver.schedule(context)
             else -> return
         }
     }
