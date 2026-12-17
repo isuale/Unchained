@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
     'thanksgiving' => (icon: Icons.favorite, color: blue),
     'blessed_sacrament' => (icon: Icons.wb_sunny_outlined, color: gold),
     'holy_virgin' => (icon: Icons.local_florist, color: blue),
+    'talk_with_god' => (icon: Icons.forum_outlined, color: blue),
+    'saint_joseph' => (icon: Icons.eco_outlined, color: gold),
     'saint_michael' => (icon: Icons.shield_outlined, color: red),
     'before_meals' => (icon: Icons.restaurant, color: gold),
     'after_meals' => (icon: Icons.restaurant_menu, color: blue),

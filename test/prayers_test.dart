@@ -41,6 +41,14 @@ void main() {
     expect(g.steps.last.body, startsWith('Eu quisera, Senhor'));
   });
 
+  test('talk with God: before prayer, own conversation, after prayer', () {
+    final g = buildGuide('talk_with_god', Lang.pt);
+    expect(g.title, 'Fala com Deus');
+    expect(g.steps, hasLength(3));
+    expect(g.steps.first.body, startsWith('Meu Senhor e meu Deus'));
+    expect(g.steps.last.body, startsWith('Dou-Te graças, meu Deus'));
+  });
+
   test('unknown types fall back to the rosary', () {
     expect(buildGuide('nope', Lang.en).type, 'rosary');
   });

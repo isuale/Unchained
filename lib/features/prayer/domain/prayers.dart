@@ -81,6 +81,13 @@ const prayerChoices = <PrayerChoice>[
     90,
   ),
   PrayerChoice(
+    'talk_with_god',
+    {Lang.es: 'Habla con Dios', Lang.en: 'Talk with God', Lang.pt: 'Fala com Deus'},
+    {Lang.es: 'Oración personal · 10 min', Lang.en: 'Personal prayer · 10 min', Lang.pt: 'Oração pessoal · 10 min'},
+    10,
+    5 * 60,
+  ),
+  PrayerChoice(
     'blessed_sacrament',
     {Lang.es: 'Visita al Santísimo Sacramento', Lang.en: 'Visit to the Blessed Sacrament', Lang.pt: 'Visita ao Santíssimo Sacramento'},
     {Lang.es: 'Con comunión espiritual · 5 min', Lang.en: 'With spiritual communion · 5 min', Lang.pt: 'Com comunhão espiritual · 5 min'},
@@ -98,6 +105,13 @@ const prayerChoices = <PrayerChoice>[
     'saint_michael',
     {Lang.es: 'Oración a San Miguel Arcángel', Lang.en: 'Prayer to Saint Michael the Archangel', Lang.pt: 'Oração a São Miguel Arcanjo'},
     {Lang.es: 'Protección en el combate · 2 min', Lang.en: 'Protection in battle · 2 min', Lang.pt: 'Proteção no combate · 2 min'},
+    2,
+    60,
+  ),
+  PrayerChoice(
+    'saint_joseph',
+    {Lang.es: 'Oración a San José', Lang.en: 'Prayer to Saint Joseph', Lang.pt: 'Oração a São José'},
+    {Lang.es: 'Por la pureza · 2 min', Lang.en: 'For purity · 2 min', Lang.pt: 'Pela pureza · 2 min'},
     2,
     60,
   ),
@@ -630,6 +644,81 @@ const _holyVirgin = {
       'with you for ever and ever. Amen.',
 };
 
+const _saintJoseph = {
+  Lang.pt: 'Ó glorioso São José, Pai e protector das virgens, guarda fiel a '
+      'quem Deus confiou Jesus, a própria inocência, e Maria, Virgem das '
+      'virgens! Em nome de Jesus e de Maria — este duplo tesouro que vos foi '
+      'tão caro —, Vos suplico que me conserveis livre de toda a impureza, '
+      'para que com alma pura e com corpo casto, sirva fielmente, a Jesus e a '
+      'Maria. Amen.',
+  Lang.es: 'Oh glorioso San José, padre y protector de las vírgenes, guardián '
+      'fiel a quien Dios confió a Jesús, la inocencia misma, y a María, Virgen '
+      'de las vírgenes. En nombre de Jesús y de María —este doble tesoro que '
+      'tan querido os fue—, os suplico que me conservéis libre de toda '
+      'impureza, para que con alma pura y cuerpo casto sirva fielmente a Jesús '
+      'y a María. Amén.',
+  Lang.en: 'O glorious Saint Joseph, father and protector of virgins, faithful '
+      'guardian to whom God entrusted Jesus, innocence itself, and Mary, '
+      'Virgin of virgins! In the name of Jesus and Mary — this double '
+      'treasure so dear to you — I beg you to keep me free from all '
+      'impurity, so that with a pure soul and a chaste body I may serve Jesus '
+      'and Mary faithfully. Amen.',
+};
+
+// "Talk with God": the opening and closing prayers of a time of personal
+// (mental) prayer, with the user's own conversation with God in between.
+const _beforePrayer = {
+  Lang.pt: 'Meu Senhor e meu Deus, creio firmemente que estás aqui, que me '
+      'vês, que me ouves; adoro-Te com profunda reverência. Peço-Te perdão '
+      'dos meus pecados e graça para fazer com fruto este tempo de oração. '
+      'Minha Mãe imaculada, são José, meu pai e senhor, anjo da minha guarda, '
+      'intercedei por mim.',
+  Lang.es: 'Señor mío y Dios mío, creo firmemente que estás aquí, que me ves, '
+      'que me oyes; te adoro con profunda reverencia. Te pido perdón de mis '
+      'pecados y gracia para hacer con fruto este rato de oración. Madre mía '
+      'Inmaculada, san José, mi padre y señor, ángel de mi guarda, interceded '
+      'por mí.',
+  Lang.en: 'My Lord and my God, I firmly believe that you are here, that you '
+      'see me, that you hear me; I adore you with profound reverence. I ask '
+      'your pardon for my sins and the grace to make this time of prayer '
+      'fruitful. My Immaculate Mother, Saint Joseph, my father and lord, my '
+      'guardian angel, intercede for me.',
+};
+
+const _conversation = {
+  Lang.pt: 'Agora fala com Deus com as tuas próprias palavras, como um filho '
+      'fala com o seu Pai. Conta-Lhe o teu dia, as tuas lutas, o que te '
+      'preocupa e o que te faz dar graças. Pede-Lhe ajuda para o que mais '
+      'precisas. Depois fica em silêncio e escuta.',
+  Lang.es: 'Ahora habla con Dios con tus propias palabras, como un hijo habla '
+      'con su Padre. Cuéntale tu día, tus luchas, lo que te preocupa y lo que '
+      'te hace dar gracias. Pídele ayuda para lo que más necesitas. Después '
+      'quédate en silencio y escucha.',
+  Lang.en: 'Now talk with God in your own words, as a child talks with their '
+      'Father. Tell Him about your day, your struggles, what worries you and '
+      'what makes you grateful. Ask Him for help with what you need most. '
+      'Then stay in silence and listen.',
+};
+
+const _afterPrayer = {
+  Lang.pt: 'Dou-Te graças, meu Deus, pelos bons propósitos, afetos e '
+      'inspirações que me comunicaste neste tempo de oração; peço-Te ajuda '
+      'para os pôr em prática. Minha Mãe imaculada, são José, meu pai e '
+      'senhor, anjo da minha guarda, intercedei por mim.',
+  Lang.es: 'Te doy gracias, Dios mío, por los buenos propósitos, afectos e '
+      'inspiraciones que me has comunicado en este rato de oración; te pido '
+      'ayuda para ponerlos por obra. Madre mía Inmaculada, san José, mi padre '
+      'y señor, ángel de mi guarda, interceded por mí.',
+  Lang.en: 'I thank you, my God, for the good resolutions, affections and '
+      'inspirations that you have given me in this time of prayer; I ask '
+      'your help to put them into practice. My Immaculate Mother, Saint '
+      'Joseph, my father and lord, my guardian angel, intercede for me.',
+};
+
+const _hBeforePrayer = {Lang.es: 'Antes de la oración', Lang.en: 'Before prayer', Lang.pt: 'Antes da oração'};
+const _hConversation = {Lang.es: 'Tu conversación con Dios', Lang.en: 'Your conversation with God', Lang.pt: 'A tua conversa com Deus'};
+const _hAfterPrayer = {Lang.es: 'Después de la oración', Lang.en: 'After prayer', Lang.pt: 'Depois da oração'};
+
 const _hBeforeMeals = {Lang.es: 'Bendición de la mesa', Lang.en: 'Grace before meals', Lang.pt: 'Antes das refeições'};
 const _hAfterMeals = {Lang.es: 'Acción de gracias', Lang.en: 'Grace after meals', Lang.pt: 'Depois das refeições'};
 const _hPraise = {Lang.es: 'Alabanza al Santísimo', Lang.en: 'Praise to the Blessed Sacrament', Lang.pt: 'Louvor ao Santíssimo'};
@@ -665,6 +754,14 @@ PrayerGuide buildBlessedSacramentVisit(Lang lang) {
   ]);
 }
 
+/// Talk with God: the prayer before, a time of the user's own conversation
+/// with God, and the prayer after.
+PrayerGuide buildTalkWithGod(Lang lang) => _guideOf('talk_with_god', lang, [
+      PrayerStep(tr(_hBeforePrayer, lang), tr(_beforePrayer, lang)),
+      PrayerStep(tr(_hConversation, lang), tr(_conversation, lang)),
+      PrayerStep(tr(_hAfterPrayer, lang), tr(_afterPrayer, lang)),
+    ]);
+
 /// Build a guide by type. [set] is used only for the Rosary; when null the
 /// Rosary defaults to the Joyful mysteries.
 PrayerGuide buildGuide(String type, Lang lang, {MysterySet? set}) =>
@@ -673,6 +770,9 @@ PrayerGuide buildGuide(String type, Lang lang, {MysterySet? set}) =>
       'blessed_sacrament' => buildBlessedSacramentVisit(lang),
       'holy_virgin' => _single(type, lang,
           choiceFor(type).title, _holyVirgin),
+      'talk_with_god' => buildTalkWithGod(lang),
+      'saint_joseph' => _single(type, lang,
+          choiceFor(type).title, _saintJoseph),
       'saint_michael' => _single(type, lang,
           choiceFor(type).title, _saintMichael),
       'before_meals' => _single(type, lang, _hBeforeMeals, _beforeMeals),
