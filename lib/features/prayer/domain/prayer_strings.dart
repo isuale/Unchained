@@ -109,9 +109,9 @@ class PS {
   static String lockAllExplainerTitle(Lang l) => _p(l, 'Every app will be locked', 'Todas las apps quedarán bloqueadas', 'Todas as apps ficarão bloqueadas');
   static String lockAllExplainerBody(Lang l) => _p(
         l,
-        'Opening any app will require prayer to unlock all of them for 24 hours. Turn this off to choose specific apps.',
-        'Al abrir cualquier app tendrás que orar para desbloquearlas todas durante 24 horas. Desactiva esta opción para elegir apps concretas.',
-        'Ao abrir qualquer app terás de orar para desbloqueá-las todas durante 24 horas. Desativa esta opção para escolher apps específicas.',
+        'Opening any app will require prayer to unlock all of them until the next morning. Every day at 7:00 (Portugal) / 8:00 (Spain) they lock again and the prayer screen pops up. Turn this off to choose specific apps.',
+        'Al abrir cualquier app tendrás que orar para desbloquearlas todas hasta la mañana siguiente. Cada día a las 8:00 (España) / 7:00 (Portugal) se vuelven a bloquear y aparece la pantalla de oración. Desactiva esta opción para elegir apps concretas.',
+        'Ao abrir qualquer app terás de orar para desbloqueá-las todas até à manhã seguinte. Todos os dias às 7:00 (Portugal) / 8:00 (Espanha) voltam a bloquear e aparece o ecrã de oração. Desativa esta opção para escolher apps específicas.',
       );
   static String searchAppHint(Lang l) => _p(l, 'Search app…', 'Buscar app…', 'Buscar app…');
   static String appsLoadError(Lang l) => _p(l, "Couldn't load the apps.", 'No se pudieron cargar las apps.', 'Não foi possível carregar as apps.');

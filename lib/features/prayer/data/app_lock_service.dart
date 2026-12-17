@@ -6,7 +6,7 @@ import 'package:unchained/features/prayer/data/prayer_repository.dart';
 /// Dart side of the prayer app-locker's native enforcement (`unchained/applock`).
 ///
 /// Pushes the locked-app config to native so the accessibility watchdog knows
-/// what to gate, opens the 24h unlock window after a prayer, and receives the
+/// what to gate, opens the unlock window (until the next 7am reset) after a prayer, and receives the
 /// native push that raises the gate when a locked app is opened.
 class AppLockService {
   AppLockService._();
@@ -35,11 +35,14 @@ class AppLockService {
     }
   }
 
-  /// Open the "apps unlocked" window for [hours] (called after a finished prayer).
-  static Future<bool> openUnlockWindow(int hours) async {
+  /// Open the "apps unlocked" window after a finished prayer. Native decides how
+  /// long: until the next daily reset at 07:00 Portugal / 08:00 Spain (a prayer
+  /// in the 3 hours before the reset counts as that morning's prayer and lasts
+  /// to the following one).
+  static Future<bool> openUnlockWindow() async {
     try {
       final r =
-          await _channel.invokeMethod<bool>('openUnlockWindow', {'hours': hours});
+          await _channel.invokeMethod<bool>('openUnlockWindow');
       return r ?? false;
     } catch (e, st) {
       debugPrint('AppLockService.openUnlockWindow failed: $e\n$st');

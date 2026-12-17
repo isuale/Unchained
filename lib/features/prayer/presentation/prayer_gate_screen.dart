@@ -19,7 +19,7 @@ enum PrayerGateMode {
   voluntary,
 
   /// Raised by opening a locked app (native, wired in a later phase). No way
-  /// off until the prayer is finished; finishing opens the 24h window.
+  /// off until the prayer is finished; finishing unlocks until the next morning reset.
   enforced,
 }
 
@@ -169,16 +169,16 @@ class _PrayerGateScreenState extends ConsumerState<PrayerGateScreen>
       debugPrint('logPrayer failed: $e\n$st');
     }
 
-    // Praying opens the 24-hour window: all locked apps become usable until it
-    // elapses. Always do this, however the gate was raised.
-    await AppLockService.openUnlockWindow(24);
+    // Praying unlocks every locked app until the next daily reset (07:00
+    // Portugal / 08:00 Spain). Always do this, however the gate was raised.
+    await AppLockService.openUnlockWindow();
 
     // Reset the in-app stack to the control panel (dashboard's Protección tab,
     // now tab 0).
     router.go('/dashboard', extra: 0);
 
     // If a locked app raised this gate, drop back to the phone so the user
-    // lands on the app they were opening — now unlocked for 24h.
+    // lands on the app they were opening — now unlocked until the next morning reset.
     if (widget.args.mode == PrayerGateMode.enforced) {
       await SystemNavigator.pop();
     }

@@ -409,11 +409,13 @@ class MainActivity : FlutterActivity() {
                         AppLockState.setConfig(
                             applicationContext, enabled, lockAll, pkgs.toSet()
                         )
+                        MorningPrayerReceiver.schedule(applicationContext)
                         result.success(true)
                     }
                     "openUnlockWindow" -> {
-                        val hours = call.argument<Int>("hours") ?: 24
-                        AppLockState.openUnlockWindow(applicationContext, hours)
+                        AppLockState.openUnlockWindow(applicationContext)
+                        MorningPrayerReceiver.schedule(applicationContext)
+                        MorningPrayerReceiver.dismissNotification(applicationContext)
                         result.success(true)
                     }
                     "consumePendingPrayer" -> {

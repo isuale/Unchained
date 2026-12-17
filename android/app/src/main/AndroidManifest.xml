@@ -135,6 +135,14 @@
             android:enabled="true"
             android:exported="false" />
 
+        <!-- Daily 07:00 Portugal / 08:00 Spain re-lock of the prayer app-locker:
+             pops the prayer gate up so the user wakes to locked apps. Not
+             exported: only our own AlarmManager PendingIntent reaches it. -->
+        <receiver
+            android:name=".MorningPrayerReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <!-- Home-screen "Prayer Streak" widget: shows the current streak without
              opening the app and plays a short flame-flicker burst whenever it
              changes (see PrayerStreakWidgetProvider for why it can't animate

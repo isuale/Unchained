@@ -42,5 +42,7 @@ class BootReceiver : BroadcastReceiver() {
         // just unlocked" wake-up would silently never arrive. Put them back from
         // the schedule BreakNotifier mirrors into SharedPreferences.
         BreakNotifier.rescheduleAfterReboot(context)
+        // Same for the daily 07:00 (Portugal) prayer re-lock.
+        MorningPrayerReceiver.schedule(context)
     }
 }
